@@ -11,8 +11,15 @@ import {
   INTEGRATION_RULES,
 } from "../data/calculusRules";
 import { FOURIER_PARTS, LAPLACE_PARTS } from "../data/transformsData";
+import {
+  EXTREME_VALUES_PARTS,
+  LAGRANGE_PARTS,
+  MATRIX_DET_PARTS,
+  PARTIAL_FRACTIONS_PARTS,
+} from "../data/advancedMathData";
 import { COLOR_PALETTES } from "../mathUtils";
 import FunctionGraph2D from "./FunctionGraph2D";
+import MatrixCalculator from "./MatrixCalculator";
 import StepDerivation from "./StepDerivation";
 import { UnitCircleDiagram, UnitHyperbolaDiagram } from "./TrigHyperbolicDiagrams";
 
@@ -48,12 +55,20 @@ export default function FunctionAtlas({
     functions: true,
     laplace: false,
     fourier: false,
+    matrix: false,
+    partial: false,
+    extremes: false,
+    lagrange: false,
   });
   const [selectedRulePart, setSelectedRulePart] = useState("trig");
   const [selectedDerivGroup, setSelectedDerivGroup] = useState("all");
   const [selectedIntegGroup, setSelectedIntegGroup] = useState("all");
   const [selectedLaplacePart, setSelectedLaplacePart] = useState("all");
   const [selectedFourierPart, setSelectedFourierPart] = useState("all");
+  const [selectedMatrixPart, setSelectedMatrixPart] = useState("all");
+  const [selectedPfPart, setSelectedPfPart] = useState("all");
+  const [selectedEvPart, setSelectedEvPart] = useState("all");
+  const [selectedLagrangePart, setSelectedLagrangePart] = useState("all");
   const [copiedRule, setCopiedRule] = useState("");
   const [identityAnswer, setIdentityAnswer] = useState("");
   const [identityFeedback, setIdentityFeedback] = useState(null);
@@ -548,6 +563,202 @@ export default function FunctionAtlas({
             </div>
           )}
         </div>
+
+        {/* 7. Matrix & Determinant */}
+        <div className="sidebar-acc-group">
+          <button
+            type="button"
+            className={`sidebar-acc-trigger ${activeTab === "matrix" ? "sidebar-acc-trigger-active" : ""}`}
+            onClick={() => toggleSidebarSection("matrix")}
+            aria-expanded={openSidebarSections.matrix}
+          >
+            <span>7. Matrix &amp; Determinant</span>
+            <span className="cat-count">{openSidebarSections.matrix ? "−" : "+"}</span>
+          </button>
+          {openSidebarSections.matrix && (
+            <div className="sidebar-parts-list">
+              <button
+                type="button"
+                className={`sidebar-part-btn ${
+                  activeTab === "matrix" && selectedMatrixPart === "all"
+                    ? "sidebar-part-active"
+                    : ""
+                }`}
+                onClick={() => {
+                  setSelectedMatrixPart("all");
+                  setActiveTab("matrix");
+                }}
+              >
+                <span>Calculator &amp; All Rules</span>
+                <span className="cat-count">{MATRIX_DET_PARTS.length}</span>
+              </button>
+              {MATRIX_DET_PARTS.map((part) => (
+                <button
+                  key={part.id}
+                  type="button"
+                  className={`sidebar-part-btn ${
+                    activeTab === "matrix" && selectedMatrixPart === part.id
+                      ? "sidebar-part-active"
+                      : ""
+                  }`}
+                  onClick={() => {
+                    setSelectedMatrixPart(part.id);
+                    setActiveTab("matrix");
+                  }}
+                >
+                  <span>{part.title}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* 8. Partial Fractions */}
+        <div className="sidebar-acc-group">
+          <button
+            type="button"
+            className={`sidebar-acc-trigger ${activeTab === "partial" ? "sidebar-acc-trigger-active" : ""}`}
+            onClick={() => toggleSidebarSection("partial")}
+            aria-expanded={openSidebarSections.partial}
+          >
+            <span>8. Partial Fractions</span>
+            <span className="cat-count">{openSidebarSections.partial ? "−" : "+"}</span>
+          </button>
+          {openSidebarSections.partial && (
+            <div className="sidebar-parts-list">
+              <button
+                type="button"
+                className={`sidebar-part-btn ${
+                  activeTab === "partial" && selectedPfPart === "all"
+                    ? "sidebar-part-active"
+                    : ""
+                }`}
+                onClick={() => {
+                  setSelectedPfPart("all");
+                  setActiveTab("partial");
+                }}
+              >
+                <span>All Partial Fraction Cases</span>
+                <span className="cat-count">{PARTIAL_FRACTIONS_PARTS.length}</span>
+              </button>
+              {PARTIAL_FRACTIONS_PARTS.map((part) => (
+                <button
+                  key={part.id}
+                  type="button"
+                  className={`sidebar-part-btn ${
+                    activeTab === "partial" && selectedPfPart === part.id
+                      ? "sidebar-part-active"
+                      : ""
+                  }`}
+                  onClick={() => {
+                    setSelectedPfPart(part.id);
+                    setActiveTab("partial");
+                  }}
+                >
+                  <span>{part.title}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* 9. Absolute & Local Extreme Values */}
+        <div className="sidebar-acc-group">
+          <button
+            type="button"
+            className={`sidebar-acc-trigger ${activeTab === "extremes" ? "sidebar-acc-trigger-active" : ""}`}
+            onClick={() => toggleSidebarSection("extremes")}
+            aria-expanded={openSidebarSections.extremes}
+          >
+            <span>9. Extreme Values</span>
+            <span className="cat-count">{openSidebarSections.extremes ? "−" : "+"}</span>
+          </button>
+          {openSidebarSections.extremes && (
+            <div className="sidebar-parts-list">
+              <button
+                type="button"
+                className={`sidebar-part-btn ${
+                  activeTab === "extremes" && selectedEvPart === "all"
+                    ? "sidebar-part-active"
+                    : ""
+                }`}
+                onClick={() => {
+                  setSelectedEvPart("all");
+                  setActiveTab("extremes");
+                }}
+              >
+                <span>All Extreme Value Rules</span>
+                <span className="cat-count">{EXTREME_VALUES_PARTS.length}</span>
+              </button>
+              {EXTREME_VALUES_PARTS.map((part) => (
+                <button
+                  key={part.id}
+                  type="button"
+                  className={`sidebar-part-btn ${
+                    activeTab === "extremes" && selectedEvPart === part.id
+                      ? "sidebar-part-active"
+                      : ""
+                  }`}
+                  onClick={() => {
+                    setSelectedEvPart(part.id);
+                    setActiveTab("extremes");
+                  }}
+                >
+                  <span>{part.title}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* 10. Lagrange Multipliers */}
+        <div className="sidebar-acc-group">
+          <button
+            type="button"
+            className={`sidebar-acc-trigger ${activeTab === "lagrange" ? "sidebar-acc-trigger-active" : ""}`}
+            onClick={() => toggleSidebarSection("lagrange")}
+            aria-expanded={openSidebarSections.lagrange}
+          >
+            <span>10. Lagrange Multipliers</span>
+            <span className="cat-count">{openSidebarSections.lagrange ? "−" : "+"}</span>
+          </button>
+          {openSidebarSections.lagrange && (
+            <div className="sidebar-parts-list">
+              <button
+                type="button"
+                className={`sidebar-part-btn ${
+                  activeTab === "lagrange" && selectedLagrangePart === "all"
+                    ? "sidebar-part-active"
+                    : ""
+                }`}
+                onClick={() => {
+                  setSelectedLagrangePart("all");
+                  setActiveTab("lagrange");
+                }}
+              >
+                <span>All Lagrange Sections</span>
+                <span className="cat-count">{LAGRANGE_PARTS.length}</span>
+              </button>
+              {LAGRANGE_PARTS.map((part) => (
+                <button
+                  key={part.id}
+                  type="button"
+                  className={`sidebar-part-btn ${
+                    activeTab === "lagrange" && selectedLagrangePart === part.id
+                      ? "sidebar-part-active"
+                      : ""
+                  }`}
+                  onClick={() => {
+                    setSelectedLagrangePart(part.id);
+                    setActiveTab("lagrange");
+                  }}
+                >
+                  <span>{part.title}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </aside>
 
       {/* Main Graph & Definition Workspace */}
@@ -738,6 +949,34 @@ export default function FunctionAtlas({
             onClick={() => setActiveTab("fourier")}
           >
             Fourier
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === "matrix" ? "tab-active" : ""}`}
+            onClick={() => setActiveTab("matrix")}
+          >
+            Matrix &amp; Det
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === "partial" ? "tab-active" : ""}`}
+            onClick={() => setActiveTab("partial")}
+          >
+            Partial Fractions
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === "extremes" ? "tab-active" : ""}`}
+            onClick={() => setActiveTab("extremes")}
+          >
+            Extreme Values
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === "lagrange" ? "tab-active" : ""}`}
+            onClick={() => setActiveTab("lagrange")}
+          >
+            Lagrange
           </button>
           <button
             type="button"
@@ -932,64 +1171,103 @@ export default function FunctionAtlas({
           </div>
         )}
 
-        {(activeTab === "laplace" || activeTab === "fourier") && (
+        {(activeTab === "laplace" ||
+          activeTab === "fourier" ||
+          activeTab === "matrix" ||
+          activeTab === "partial" ||
+          activeTab === "extremes" ||
+          activeTab === "lagrange") && (
           <div className="calculus-panel">
-            {(activeTab === "laplace" ? LAPLACE_PARTS : FOURIER_PARTS)
-              .filter((part) => {
-                const sel = activeTab === "laplace" ? selectedLaplacePart : selectedFourierPart;
-                if (sel !== "all" && part.id !== sel) return false;
-                if (!qLower) return true;
-                return (
-                  part.title.toLowerCase().includes(qLower) ||
-                  part.formula.toLowerCase().includes(qLower) ||
-                  part.summary.toLowerCase().includes(qLower) ||
-                  part.explanation.toLowerCase().includes(qLower) ||
-                  part.groups.some((g) =>
-                    g.items.some((it) => it.toLowerCase().includes(qLower))
-                  )
-                );
-              })
-              .map((part) => (
-                <div key={part.id} className="def-card calculus-highlight">
-                  <div className="preset-btn-top">
-                    <span className="prop-label">
-                      {activeTab === "laplace" ? "Laplace Transform" : "Fourier Transform & Series"}
-                    </span>
-                  </div>
-                  <h3 className="form-title" style={{ marginTop: 6 }}>
-                    {part.title}
-                  </h3>
-                  <div className="welcome-eq-box" style={{ marginTop: 8 }}>
-                    <code>{part.formula}</code>
-                  </div>
-                  <p className="def-body">
-                    <strong>Overview:</strong> {part.summary}
-                  </p>
-                  <p className="def-body">{part.explanation}</p>
+            {activeTab === "matrix" && <MatrixCalculator />}
 
-                  <div className="calculus-grid" style={{ marginTop: 14 }}>
-                    {part.groups.map((sec) => (
-                      <div key={sec.group} className="rule-group">
-                        <h4 className="form-title">{sec.group}</h4>
-                        <ul className="rule-items">
-                          {sec.items.map((item) => (
-                            <li key={item} className="rule-item-row">
-                              <code>{item}</code>
-                              <button
-                                type="button"
-                                className="btn btn-ghost btn-sm"
-                                onClick={() => handleCopyRule(item)}
-                              >
-                                {copiedRule === item ? "Copied" : "Copy"}
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
+            {(() => {
+              const configMap = {
+                laplace: {
+                  parts: LAPLACE_PARTS,
+                  sel: selectedLaplacePart,
+                  badge: "Laplace Transform",
+                },
+                fourier: {
+                  parts: FOURIER_PARTS,
+                  sel: selectedFourierPart,
+                  badge: "Fourier Transform & Series",
+                },
+                matrix: {
+                  parts: MATRIX_DET_PARTS,
+                  sel: selectedMatrixPart,
+                  badge: "Matrix & Determinant Rules",
+                },
+                partial: {
+                  parts: PARTIAL_FRACTIONS_PARTS,
+                  sel: selectedPfPart,
+                  badge: "Partial Fractions",
+                },
+                extremes: {
+                  parts: EXTREME_VALUES_PARTS,
+                  sel: selectedEvPart,
+                  badge: "Absolute & Local Extreme Values",
+                },
+                lagrange: {
+                  parts: LAGRANGE_PARTS,
+                  sel: selectedLagrangePart,
+                  badge: "Lagrange Multipliers",
+                },
+              };
+              const cfg = configMap[activeTab];
+              return cfg.parts
+                .filter((part) => {
+                  if (cfg.sel !== "all" && part.id !== cfg.sel) return false;
+                  if (!qLower) return true;
+                  return (
+                    part.title.toLowerCase().includes(qLower) ||
+                    part.formula.toLowerCase().includes(qLower) ||
+                    part.summary.toLowerCase().includes(qLower) ||
+                    part.explanation.toLowerCase().includes(qLower) ||
+                    part.groups.some((g) =>
+                      g.items.some((it) => it.toLowerCase().includes(qLower))
+                    )
+                  );
+                })
+                .map((part) => (
+                  <div key={part.id} className="def-card calculus-highlight">
+                    <div className="preset-btn-top">
+                      <span className="prop-label">{cfg.badge}</span>
+                    </div>
+                    <h3 className="form-title" style={{ marginTop: 6 }}>
+                      {part.title}
+                    </h3>
+                    <div className="welcome-eq-box" style={{ marginTop: 8 }}>
+                      <code>{part.formula}</code>
+                    </div>
+                    <p className="def-body">
+                      <strong>Overview:</strong> {part.summary}
+                    </p>
+                    <p className="def-body">{part.explanation}</p>
+
+                    <div className="calculus-grid" style={{ marginTop: 14 }}>
+                      {part.groups.map((sec) => (
+                        <div key={sec.group} className="rule-group">
+                          <h4 className="form-title">{sec.group}</h4>
+                          <ul className="rule-items">
+                            {sec.items.map((item) => (
+                              <li key={item} className="rule-item-row">
+                                <code>{item}</code>
+                                <button
+                                  type="button"
+                                  className="btn btn-ghost btn-sm"
+                                  onClick={() => handleCopyRule(item)}
+                                >
+                                  {copiedRule === item ? "Copied" : "Copy"}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ));
+            })()}
           </div>
         )}
 

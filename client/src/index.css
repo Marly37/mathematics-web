@@ -1717,3 +1717,32 @@ input[type="range"]::-moz-range-thumb {
     font-size: 26px;
   }
 }
+
+/* ── Matrix & Determinant Calculator ──────────────────────────────────────── */
+.calc-inputs-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.calc-matrix-box {
+  padding: 12px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calc-grid {
+  display: grid;
+  gap: 6px;
+}
+
+.calc-cell-input {
+  text-align: center;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  padding: 7px 6px;
+}

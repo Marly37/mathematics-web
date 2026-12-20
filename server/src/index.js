@@ -9,13 +9,17 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load server/.env and fall back to workspace root .env regardless of working directory
-for (const envPath of [
-    path.resolve(__dirname, "../.env"),
-    path.resolve(__dirname, "../../.env"),
-]) {
-    if (fs.existsSync(envPath)) {
-        dotenv.config({ path: envPath });
+// Load local env files in non-Vercel environments regardless of working directory
+if (!process.env.VERCEL) {
+    for (const envPath of [
+        path.resolve(__dirname, "../.env.local"),
+        path.resolve(__dirname, "../.env"),
+        path.resolve(__dirname, "../../.env.local"),
+        path.resolve(__dirname, "../../.env"),
+    ]) {
+        if (fs.existsSync(envPath)) {
+            dotenv.config({ path: envPath });
+        }
     }
 }
 
@@ -37,6 +41,9 @@ const pool = new Pool(
             ssl: shouldUseSsl(process.env.DATABASE_URL)
                 ? { rejectUnauthorized: false }
                 : undefined,
+            max: process.env.VERCEL ? 3 : 10,
+            idleTimeoutMillis: 10000,
+            connectionTimeoutMillis: 10000,
         }
         : {
             host: process.env.PGHOST || "localhost",
@@ -44,6 +51,7 @@ const pool = new Pool(
             database: process.env.PGDATABASE || "math3d",
             user: process.env.PGUSER || "postgres",
             password: process.env.PGPASSWORD ?? "",
+            max: process.env.VERCEL ? 3 : 10,
         }
 );
 
@@ -106,17 +114,34 @@ const allowedOrigins = (process.env.CORS_ORIGIN || "")
     .map((o) => o.trim())
     .filter(Boolean);
 
+if (process.env.VERCEL_URL) {
+    allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+}
+if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    allowedOrigins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+}
+
+function isOriginAllowed(origin) {
+    if (!origin) return true;
+    if (
+        origin === "http://localhost:5173" ||
+        origin === "http://127.0.0.1:5173" ||
+        allowedOrigins.includes(origin) ||
+        allowedOrigins.includes("*")
+    ) {
+        return true;
+    }
+    // Allow Vercel preview/production domains when no explicit CORS_ORIGIN restriction is set
+    if (!process.env.CORS_ORIGIN && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) {
+        return true;
+    }
+    return false;
+}
+
 app.use(
     cors({
         origin(origin, callback) {
-            // Allow non-browser requests (curl, health checks) and local Vite dev
-            if (!origin) return callback(null, true);
-            if (
-                origin === "http://localhost:5173" ||
-                origin === "http://127.0.0.1:5173" ||
-                allowedOrigins.includes(origin) ||
-                allowedOrigins.includes("*")
-            ) {
+            if (isOriginAllowed(origin)) {
                 return callback(null, true);
             }
             return callback(new Error("Not allowed by CORS"));
@@ -124,6 +149,10 @@ app.use(
     })
 );
 app.use(express.json());
+app.use("/api", (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+});
 
 app.get("/api/health", async (_req, res) => {
     try {
