@@ -1,0 +1,38 @@
+CREATE TABLE IF NOT EXISTS topics (
+  id SERIAL PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS math_presets (
+  id SERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  mode TEXT NOT NULL DEFAULT 'surface',
+  formula TEXT NOT NULL,
+  expr TEXT NOT NULL,
+  params JSONB NOT NULL DEFAULT '{"a": 1.5, "b": 1.2, "c": 0}'::jsonb,
+  steps JSONB NOT NULL DEFAULT '[]'::jsonb,
+  is_custom BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS practice_problems (
+  id SERIAL PRIMARY KEY,
+  prompt TEXT NOT NULL,
+  hint TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  solved BOOLEAN NOT NULL DEFAULT FALSE,
+  preset_id INTEGER NOT NULL REFERENCES math_presets(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS saved_workspaces (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  params JSONB NOT NULL DEFAULT '{"a": 1.5, "b": 1.2, "c": 0}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  preset_id INTEGER NOT NULL REFERENCES math_presets(id) ON DELETE CASCADE
+);

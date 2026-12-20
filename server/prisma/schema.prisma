@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Topic {
+  id          Int          @id @default(autoincrement())
+  slug        String       @unique
+  name        String
+  description String
+  presets     MathPreset[]
+
+  @@map("topics")
+}
+
+model MathPreset {
+  id        Int               @id @default(autoincrement())
+  title     String
+  mode      String            @default("surface")
+  formula   String
+  expr      String
+  params    Json              @default("{\"a\": 1.5, \"b\": 1.2, \"c\": 0}")
+  steps     Json              @default("[]")
+  isCustom  Boolean           @default(false) @map("is_custom")
+  createdAt DateTime          @default(now()) @map("created_at")
+  topicId   Int               @map("topic_id")
+  topic     Topic             @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  problems  PracticeProblem[]
+  workspaces SavedWorkspace[]
+
+  @@map("math_presets")
+}
+
+model PracticeProblem {
+  id       Int        @id @default(autoincrement())
+  prompt   String
+  hint     String
+  answer   String
+  solved   Boolean    @default(false)
+  presetId Int        @map("preset_id")
+  preset   MathPreset @relation(fields: [presetId], references: [id], onDelete: Cascade)
+
+  @@map("practice_problems")
+}
+
+model SavedWorkspace {
+  id        Int         @id @default(autoincrement())
+  name      String
+  notes     String      @default("")
+  params    Json        @default("{\"a\": 1.5, \"b\": 1.2, \"c\": 0}")
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @default(now()) @updatedAt @map("updated_at")
+  presetId  Int         @map("preset_id")
+  preset    MathPreset  @relation(fields: [presetId], references: [id], onDelete: Cascade)
+
+  @@map("saved_workspaces")
+}
