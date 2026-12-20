@@ -22,6 +22,12 @@ export async function apiRequest(path, options = {}) {
   if (!res.ok) {
     throw new Error(await readErrorMessage(res));
   }
+  const contentType = res.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    throw new Error(
+      "API returned HTML instead of JSON. On Vercel, either deploy from the repo root (with /api) or set VITE_API_URL to your backend URL."
+    );
+  }
   return res.json();
 }
 
